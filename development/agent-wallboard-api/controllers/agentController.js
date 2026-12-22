@@ -160,10 +160,6 @@ const agentController = {
       // 1. หา agent จาก id
       const agent = agents.get(id);
 
-      console.log("id: " + id);
-      console.log("status: " + status);
-      console.log("reason: " + reason);
-
       // 2. ตรวจสอบว่า agent มีอยู่ไหม
       if (!agent) {
         return sendError(res, API_MESSAGES.AGENT_NOT_FOUND, 404);
@@ -180,8 +176,6 @@ const agentController = {
       // 4. ตรวจสอบ valid transition ด้วย VALID_STATUS_TRANSITIONS
       const currentStatus = agent.status;
       const validTransitions = VALID_STATUS_TRANSITIONS[currentStatus];
-      console.log("status: " + currentStatus);
-      console.log("reason: " + validTransitions);
 
       if (!validTransitions.includes(status)) {
         return sendError(res,
