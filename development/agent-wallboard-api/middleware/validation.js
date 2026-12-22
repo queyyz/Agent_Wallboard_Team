@@ -48,6 +48,23 @@ const schemas = {
       })
   }).required().messages({ 'any.required': 'Request body is required' }),
 
+  // ทุก field เป็น optional และไม่มีค่า default เพื่อไม่ให้ทับข้อมูลเดิม
+  agentUpdate: Joi.object({
+    name: Joi.string().min(2).max(100),
+    email: Joi.string().email().messages({
+      'string.email': 'Please provide a valid email address'
+    }),
+    department: Joi.string().valid(...DEPARTMENTS).messages({
+      'any.only': `Department must be one of: ${DEPARTMENTS.join(', ')}`
+    }),
+    skills: Joi.array().items(Joi.string().min(2).max(50)).messages({
+      'array.base': 'Skills must be an array of strings'
+    })
+  }).min(1).required().messages({
+    'any.required': 'Request body is required',
+    'object.min': 'Provide at least one field to update'
+  }),
+
   // 🔄 TODO #4: นักศึกษาทำเอง (15 นาที)
   statusUpdate: Joi.object({
     // TODO: สร้าง validation สำหรับ status update
@@ -100,6 +117,26 @@ const validateAgent = (req, res, next) => {
   next();
 };
 
+const validateAgentUpdate = (req, res, next) => {
+  const { error, value } = schemas.agentUpdate.validate(req.body, {
+    abortEarly: false,
+    stripUnknown: true
+  });
+
+  if (error) {
+    const validationErrors = error.details.map(detail => ({
+      field: detail.path[0],
+      message: detail.message
+    }));
+
+    console.log('❌ Update validation failed:', validationErrors);
+    return sendError(res, 'Validation failed', 400, validationErrors);
+  }
+
+  req.body = value;
+  next();
+};
+
 // 🔄 TODO #5: นักศึกษาทำเอง (10 นาที)
 const validateStatusUpdate = (req, res, next) => {
   // TODO: implement ตาม pattern ของ validateAgent
@@ -129,5 +166,6 @@ const validateStatusUpdate = (req, res, next) => {
 
 module.exports = {
   validateAgent,
+  validateAgentUpdate,
   validateStatusUpdate
 };

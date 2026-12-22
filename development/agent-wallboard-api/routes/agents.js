@@ -1,7 +1,7 @@
 // routes/agents.js - เชื่อม routes กับ controllers
 const express = require('express');
 const agentController = require('../controllers/agentController');
-const { validateAgent, validateStatusUpdate } = require('../middleware/validation');
+const { validateAgent, validateAgentUpdate, validateStatusUpdate } = require('../middleware/validation');
 
 const router = express.Router();
 
@@ -17,8 +17,8 @@ router.get('/:id', agentController.getAgentById);
 // POST /api/agents - Create new agent (with validation)
 router.post('/', validateAgent, agentController.createAgent);
 
-// PUT /api/agents/:id - Update agent
-router.put('/:id', agentController.updateAgent);
+// PUT /api/agents/:id - Update agent (with validation)
+router.put('/:id', validateAgentUpdate, agentController.updateAgent);
 
 // PATCH /api/agents/:id/status - Update status (with validation)
 router.patch('/:id/status', validateStatusUpdate, agentController.updateAgentStatus);
