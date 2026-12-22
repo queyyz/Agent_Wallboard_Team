@@ -18,6 +18,12 @@ const globalErrorHandler = (err, req, res, next) => {
     return sendError(res, 'Validation failed', 400, validationErrors);
   }
 
+  // Client errors จาก body parser เช่น JSON ผิดรูปแบบ (400) หรือใหญ่เกินไป (413)
+  if (err.expose && err.status >= 400 && err.status < 500) {
+    const message = err.type === 'entity.parse.failed' ? 'Invalid JSON in request body' : err.message;
+    return sendError(res, message, err.status);
+  }
+
   // Default server error
   const message = process.env.NODE_ENV === 'production' 
     ? 'Internal server error' 
