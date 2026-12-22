@@ -57,21 +57,23 @@ app.use('/api', routes);
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
 
-// Start server
-const server = app.listen(PORT, () => {
-  console.log('🚀 Agent Wallboard API Enhanced');
-  console.log(`📡 Server running on http://localhost:${PORT}`);
-  console.log(`📚 API Documentation: http://localhost:${PORT}/api/docs`);
-  console.log(`💚 Health Check: http://localhost:${PORT}/api/health`);
-  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
-});
-
-// Graceful shutdown (เตรียมสำหรับ Phase 3)
-process.on('SIGTERM', () => {
-  console.log('🛑 SIGTERM received, shutting down gracefully');
-  server.close(() => {
-    console.log('✅ Process terminated');
+// Start server (เฉพาะเมื่อรันไฟล์นี้โดยตรง เพื่อให้ test import app ได้)
+if (require.main === module) {
+  const server = app.listen(PORT, () => {
+    console.log('🚀 Agent Wallboard API Enhanced');
+    console.log(`📡 Server running on http://localhost:${PORT}`);
+    console.log(`📚 API Documentation: http://localhost:${PORT}/api/docs`);
+    console.log(`💚 Health Check: http://localhost:${PORT}/api/health`);
+    console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   });
-});
+
+  // Graceful shutdown (เตรียมสำหรับ Phase 3)
+  process.on('SIGTERM', () => {
+    console.log('🛑 SIGTERM received, shutting down gracefully');
+    server.close(() => {
+      console.log('✅ Process terminated');
+    });
+  });
+}
 
 module.exports = app;
