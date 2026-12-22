@@ -46,7 +46,7 @@ const schemas = {
       .messages({
         'array.base': 'Skills must be an array of strings'
       })
-  }),
+  }).required().messages({ 'any.required': 'Request body is required' }),
 
   // 🔄 TODO #4: นักศึกษาทำเอง (15 นาที)
   statusUpdate: Joi.object({
@@ -75,7 +75,7 @@ const schemas = {
         'string.max': 'Reason cannot exceed 200 characters'
       })
 
-  })
+  }).required().messages({ 'any.required': 'Request body is required' })
 
 };
 
